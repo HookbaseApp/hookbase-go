@@ -35,6 +35,9 @@ var (
 		"ipDenylist", "encryptFields", "maskFields", "dedupEnabled", "dedupStrategy",
 		"dedupWindowHours", "dedupCustomHeader", "transientMode", "allowedMethods",
 	}
+	// PUT and PATCH /api/sources/:id/connection. Both schemas are strict.
+	connectSourceFields          = []string{"provider", "credential", "events", "githubRepository", "githubOrganization"}
+	updateSourceConnectionFields = []string{"credential", "reconcileEnabled"}
 )
 
 func jsonKeys(t *testing.T, v any) []string {
@@ -104,6 +107,29 @@ func TestUpdateSourceParamsFieldNames(t *testing.T) {
 	sort.Strings(want)
 	if got := jsonKeys(t, params); !equalStrings(got, want) {
 		t.Errorf("UpdateSourceParams sends %v, want %v", got, want)
+	}
+}
+
+func TestConnectionParamsFieldNames(t *testing.T) {
+	connect := &ConnectSourceParams{
+		Provider: SourceProviderGitHub, Credential: "github_pat_x", Events: []string{"push"},
+		GitHubRepository: Ptr("acme/shop"), GitHubOrganization: Ptr("acme"),
+	}
+	want := append([]string(nil), connectSourceFields...)
+	sort.Strings(want)
+	if got := jsonKeys(t, connect); !equalStrings(got, want) {
+		t.Errorf("ConnectSourceParams sends %v, want %v", got, want)
+	}
+	// Provider and Credential are required, so a minimal connect still sends both.
+	if got := jsonKeys(t, &ConnectSourceParams{Provider: SourceProviderStripe, Credential: "rk_test_x"}); !equalStrings(got, []string{"credential", "provider"}) {
+		t.Errorf("a minimal connect sends %v, want [credential provider]", got)
+	}
+
+	update := &UpdateSourceConnectionParams{Credential: Ptr("x"), ReconcileEnabled: Ptr(false)}
+	want = append([]string(nil), updateSourceConnectionFields...)
+	sort.Strings(want)
+	if got := jsonKeys(t, update); !equalStrings(got, want) {
+		t.Errorf("UpdateSourceConnectionParams sends %v, want %v", got, want)
 	}
 }
 

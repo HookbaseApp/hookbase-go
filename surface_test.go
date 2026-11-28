@@ -157,6 +157,36 @@ func TestSurfaceInbound(t *testing.T) {
 			call: func(ctx context.Context, c *Client) (interface{}, error) {
 				return nil, c.Sources.AdoptPendingVerification(ctx, "src_1")
 			}, method: "POST", path: "/api/sources/src_1/pending-verification/adopt"},
+		{name: "Sources.GetConnection", resp: obj("connection", obj("id", "conn_1")),
+			call: func(ctx context.Context, c *Client) (interface{}, error) {
+				return c.Sources.GetConnection(ctx, "src_1")
+			}, method: "GET", path: "/api/sources/src_1/connection", check: wantID("conn_1")},
+		{name: "Sources.Connect", status: 201, resp: obj("connection", obj("id", "conn_1"), "warnings", []string{}),
+			call: func(ctx context.Context, c *Client) (interface{}, error) {
+				res, err := c.Sources.Connect(ctx, "src_1", &ConnectSourceParams{Provider: SourceProviderStripe, Credential: "rk_test_x"})
+				if err != nil {
+					return nil, err
+				}
+				return res.Connection, nil
+			}, method: "PUT", path: "/api/sources/src_1/connection",
+			body: obj("provider", "stripe", "credential", "rk_test_x"), check: wantID("conn_1")},
+		{name: "Sources.UpdateConnection", resp: obj("connection", obj("id", "conn_1")),
+			call: func(ctx context.Context, c *Client) (interface{}, error) {
+				return c.Sources.UpdateConnection(ctx, "src_1", &UpdateSourceConnectionParams{ReconcileEnabled: Ptr(true)})
+			}, method: "PATCH", path: "/api/sources/src_1/connection", body: obj("reconcileEnabled", true), check: wantID("conn_1")},
+		{name: "Sources.Disconnect", resp: obj("success", true, "remoteRemoved", true, "retrying", false, "message", nil),
+			call: func(ctx context.Context, c *Client) (interface{}, error) {
+				return c.Sources.Disconnect(ctx, "src_1")
+			}, method: "DELETE", path: "/api/sources/src_1/connection"},
+		{name: "Sources.RunRecovery", status: 202, resp: obj("queued", true),
+			call: func(ctx context.Context, c *Client) (interface{}, error) {
+				return nil, c.Sources.RunRecovery(ctx, "src_1")
+			}, method: "POST", path: "/api/sources/src_1/connection/reconcile"},
+		{name: "Sources.ListRecoveryItems", resp: obj("items", one),
+			call: func(ctx context.Context, c *Client) (interface{}, error) {
+				return c.Sources.ListRecoveryItems(ctx, "src_1", &ListRecoveryItemsParams{Status: Ptr(RecoveryItemGaveUp), Limit: Ptr(5)})
+			}, method: "GET", path: "/api/sources/src_1/connection/items",
+			query: map[string]string{"status": "gave_up", "limit": "5"}, check: wantLen(1)},
 		{name: "Sources.Export", resp: obj("sources", one),
 			call: func(ctx context.Context, c *Client) (interface{}, error) {
 				return c.Sources.Export(ctx, []string{"a", "b"})
