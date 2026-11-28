@@ -598,6 +598,10 @@ func TestRedactSecrets(t *testing.T) {
 		// The suffixes: S3 and OCI credentials, verify and auth tokens, API keys, OAuth secrets.
 		{`{"accessKeyId":"AKIA","secretAccessKey":"z","privateKey":"pk","verifyToken":"vt","authToken":"at","apiKey":"ak","clientSecret":"cs","dbPassword":"dp"}`,
 			`{"accessKeyId":"AKIA","secretAccessKey":"[REDACTED]","privateKey":"[REDACTED]","verifyToken":"[REDACTED]","authToken":"[REDACTED]","apiKey":"[REDACTED]","clientSecret":"[REDACTED]","dbPassword":"[REDACTED]"}`},
+		// A provider API key (Sources.Connect, UpdateConnection), and keys ending in Credential;
+		// credentialHint and credentialExpiresAt are not credentials.
+		{`{"provider":"stripe","credential":"rk_live_x","providerCredential":"p","credentialHint":"rk_live_…a1b2","credentialExpiresAt":null}`,
+			`{"provider":"stripe","credential":"[REDACTED]","providerCredential":"[REDACTED]","credentialHint":"rk_live_…a1b2","credentialExpiresAt":null}`},
 		// Header names as keys, hyphens included.
 		{`{"X-Api-Key":"k","X-Auth-Token":"t","X-Trace":"keep"}`,
 			`{"X-Api-Key":"[REDACTED]","X-Auth-Token":"[REDACTED]","X-Trace":"keep"}`},
