@@ -25,7 +25,7 @@ var (
 		"rejectInvalidSignatures", "rateLimitPerMinute", "ipFilterMode", "ipAllowlist",
 		"ipDenylist", "encryptFields", "maskFields", "dedupEnabled", "dedupStrategy",
 		"dedupWindowHours", "dedupCustomHeader", "transientMode", "allowedMethods",
-		"catalogProvider",
+		"catalogProvider", "verificationMethod", "verificationHeader",
 	}
 	// No catalogProvider: it is set on create only, and the update schema is strict, so sending it
 	// in a PATCH is a 400.
@@ -34,6 +34,7 @@ var (
 		"rejectInvalidSignatures", "rateLimitPerMinute", "ipFilterMode", "ipAllowlist",
 		"ipDenylist", "encryptFields", "maskFields", "dedupEnabled", "dedupStrategy",
 		"dedupWindowHours", "dedupCustomHeader", "transientMode", "allowedMethods",
+		"verificationMethod", "verificationHeader",
 	}
 	// PUT and PATCH /api/sources/:id/connection. Both schemas are strict.
 	connectSourceFields          = []string{"provider", "credential", "events", "githubRepository", "githubOrganization"}
@@ -82,6 +83,7 @@ func TestCreateSourceParamsFieldNames(t *testing.T) {
 		EncryptFields: []string{"$.a"}, MaskFields: []string{"$.b"},
 		DedupEnabled: &b, DedupStrategy: &strategy, DedupWindowHours: &i, DedupCustomHeader: &s,
 		TransientMode: &b, AllowedMethods: []string{"POST"}, CatalogProvider: Ptr("salesforce"),
+		VerificationMethod: Ptr(VerificationMethodHeader), VerificationHeader: Ptr("X-Webhook-Token"),
 	}
 	want := append([]string(nil), createSourceFields...)
 	sort.Strings(want)
@@ -102,6 +104,7 @@ func TestUpdateSourceParamsFieldNames(t *testing.T) {
 		EncryptFields: []string{"$.a"}, MaskFields: []string{"$.b"},
 		DedupEnabled: &b, DedupStrategy: &strategy, DedupWindowHours: &i, DedupCustomHeader: &s,
 		TransientMode: &b, AllowedMethods: []string{"POST"},
+		VerificationMethod: Ptr(VerificationMethodHeader), VerificationHeader: Ptr("X-Webhook-Token"),
 	}
 	want := append([]string(nil), updateSourceFields...)
 	sort.Strings(want)
