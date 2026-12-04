@@ -26,12 +26,12 @@ var (
 	createDestinationFields = []string{
 		"name", "slug", "type", "url", "method", "headers", "authType", "authConfig",
 		"timeoutMs", "throttle", "config", "fieldMapping", "useStaticIp",
-		"batchSize", "batchWindowSeconds",
+		"batchSize", "batchWindowSeconds", "purpose",
 	}
 	updateDestinationFields = []string{
 		"name", "url", "method", "headers", "authType", "authConfig", "timeoutMs",
 		"throttle", "isActive", "config", "fieldMapping", "useStaticIp",
-		"batchSize", "batchWindowSeconds",
+		"batchSize", "batchWindowSeconds", "purpose",
 	}
 	// Matched as complete JSON keys: "timeout" is a prefix of the live "timeoutMs", so a substring
 	// check would report a false positive on every correct body.
@@ -59,6 +59,7 @@ func fullCreateDestinationParams() *CreateDestinationParams {
 		UseStaticIP:        &b,
 		BatchSize:          &i,
 		BatchWindowSeconds: &i,
+		Purpose:            Ptr(DestinationPurposeLive),
 
 		Timeout:       Ptr(60000),
 		Description:   &s,
@@ -86,6 +87,7 @@ func fullUpdateDestinationParams() *UpdateDestinationParams {
 		UseStaticIP:        &b,
 		BatchSize:          &i,
 		BatchWindowSeconds: &i,
+		Purpose:            Ptr(DestinationPurposeLive),
 
 		Timeout:       Ptr(60000),
 		Description:   &s,

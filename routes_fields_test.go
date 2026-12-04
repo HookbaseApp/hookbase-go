@@ -19,12 +19,13 @@ var (
 		"notifyOnRecovery", "notifyEmails", "failureThreshold", "failoverDestinationIds",
 		"failoverAfterAttempts", "expectedResponse", "circuitCooldownSeconds",
 		"circuitFailureThreshold", "circuitProbeSuccessThreshold", "holdOnCircuitOpen",
+		"sampleRate",
 	}
 	updateRouteFields = []string{
 		"name", "sourceId", "destinationId", "filterId", "filterConditions", "filterLogic",
 		"transformId", "schemaId", "priority", "isActive", "notifyOnFailure", "notifyOnSuccess",
 		"notifyOnRecovery", "notifyEmails", "failureThreshold", "failoverDestinationIds",
-		"failoverAfterAttempts", "expectedResponse", "holdOnCircuitOpen",
+		"failoverAfterAttempts", "expectedResponse", "holdOnCircuitOpen", "sampleRate",
 	}
 )
 
@@ -38,6 +39,7 @@ func TestCreateRouteParamsFieldNames(t *testing.T) {
 		FailureThreshold: &i, FailoverDestinationIDs: []string{"dst_2"}, FailoverAfterAttempts: &i,
 		ExpectedResponse: Ptr(`{"statusCodes":[200]}`), CircuitCooldownSeconds: &i,
 		CircuitFailureThreshold: &i, CircuitProbeSuccessThreshold: &i, HoldOnCircuitOpen: &b,
+		SampleRate: Ptr(0.25),
 	}
 	want := append([]string(nil), createRouteFields...)
 	sort.Strings(want)
@@ -54,7 +56,7 @@ func TestUpdateRouteParamsFieldNames(t *testing.T) {
 		FilterLogic:      &s, TransformID: &s, SchemaID: &s, Priority: &i, IsActive: &b,
 		NotifyOnFailure: &b, NotifyOnSuccess: &b, NotifyOnRecovery: &b, NotifyEmails: &s,
 		FailureThreshold: &i, FailoverDestinationIDs: []string{"dst_2"}, FailoverAfterAttempts: &i,
-		ExpectedResponse: Ptr(`{"statusCodes":[200]}`), HoldOnCircuitOpen: &b,
+		ExpectedResponse: Ptr(`{"statusCodes":[200]}`), HoldOnCircuitOpen: &b, SampleRate: Ptr(0.25),
 	}
 	want := append([]string(nil), updateRouteFields...)
 	sort.Strings(want)

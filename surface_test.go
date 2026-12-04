@@ -308,6 +308,11 @@ func TestSurfaceInbound(t *testing.T) {
 			call: func(ctx context.Context, c *Client) (interface{}, error) {
 				return nil, c.Routes.UpdateCircuitConfig(ctx, "rt_1", &CircuitBreakerConfig{CircuitCooldownSeconds: Ptr(60)})
 			}, method: "PATCH", path: "/api/routes/rt_1/circuit-config", body: obj("circuitCooldownSeconds", 60)},
+		{name: "Routes.ListShadowDeliveries", resp: obj("shadowDeliveries", one, "nextCursor", "c2"),
+			call: func(ctx context.Context, c *Client) (interface{}, error) {
+				return c.Routes.ListShadowDeliveries(ctx, "rt_1", &ListShadowDeliveriesParams{Limit: Ptr(5), Cursor: Ptr("c1")})
+			}, method: "GET", path: "/api/routes/rt_1/shadow-deliveries",
+			query: map[string]string{"limit": "5", "cursor": "c1"}, check: wantLen(1)},
 
 		// Filters
 		{name: "Filters.List", resp: obj("filters", one, "pagination", obj("total", 1)),
