@@ -103,6 +103,8 @@ case hookbase.SecretSourceProvider, hookbase.SecretSourcePublicKey:
     // paste the vendor's value into SigningSecret
 case hookbase.SecretSourceOperator:
     // omit it; Create returns the generated secret once
+case hookbase.SecretSourceEither:
+    // omit it (Create returns the generated secret once) or paste the vendor's
 case hookbase.SecretSourceBuiltIn:
     // send none; Source.VerifiesWithoutSecret is true
 }
